@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Draw Settings</title>
+    <style>
+      :root {
+        --bg: #141416;
+        --topbar-bg: #1d1d22;
+        --card-bg: #1a1a1f;
+        --border: #2b2b36;
+        --text: #f0f0f3;
+        --text-dim: #92929e;
+        --accent: #55ba68;
+        --accent-hover: #46a357;
+        --danger: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        user-select: none;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .icon {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex-shrink: 0;
+      }
+
+      /* Topbar */
+      .topbar {
+        height: 48px;
+        background: var(--topbar-bg);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        gap: 10px;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .container {
+        flex: 1;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow: hidden;
+      }
+
+      /* Combobox Row */
+      .action-row {
+        display: flex;
+        gap: 8px;
+        position: relative;
+      }
+
+      .combobox-wrap {
+        position: relative;
+        flex: 1;
+      }
+
+      .combobox-input {
+        width: 100%;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 8px 32px 8px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        outline: none;
+        cursor: pointer;
+      }
+
+      .combobox-input:focus {
+        border-color: #6366f1;
+        cursor: text;
+      }
+
+      .combobox-arrow {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: var(--text-dim);
+      }
+
+      .dropdown-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        max-height: 180px;
+        overflow-y: auto;
+        z-index: 100;
+        display: none;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      }
+
+      .dropdown-item {
+        padding: 8px 12px;
+        font-size: 13px;
+        cursor: pointer;
+        color: var(--text);
+        transition: background 0.1s ease;
+      }
+
+      .dropdown-item:hover {
+        background: #272733;
+      }
+
+      .dropdown-item.placeholder {
+        color: var(--text-dim);
+        font-style: italic;
+        cursor: default;
+      }
+
+      .btn-add {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .btn-add:hover {
+        background: var(--accent-hover);
+      }
+
+      /* Progress Bar */
+      .progress-bar-wrap {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 10px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+
+      .progress-track {
+        height: 6px;
+        background: #272730;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        background: var(--accent);
+        height: 100%;
+        transition: width 0.2s ease;
+      }
+
+      /* Overrides List */
+      .list-wrapper {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .candidate-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .candidate-name {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .slider {
+        width: 120px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .pct-box {
+        width: 50px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 4px 6px;
+        border-radius: 4px;
+        text-align: right;
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+      }
+
+      .pct-symbol {
+        font-size: 13px;
+        color: var(--text-dim);
+      }
+
+      .btn-trash {
+        background: transparent;
+        border: none;
+        color: var(--text-dim);
+        cursor: pointer;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        border-radius: 4px;
+      }
+
+      .btn-trash:hover {
+        color: var(--danger);
+        background: rgba(239, 68, 68, 0.1);
+      }
+
+      .empty-state {
+        text-align: center;
+        color: var(--text-dim);
+        font-size: 13px;
+        margin-top: 36px;
+      }
+
+      /* Footer */
+      .footer {
+        border-top: 1px solid var(--border);
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--topbar-bg);
+      }
+
+      .status-msg {
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .status-msg.show {
+        opacity: 1;
+      }
+
+      .btn-save {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-save:hover {
+        background: var(--accent-hover);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Topbar -->
+    <header class="topbar">
+      <svg class="icon" viewBox="0 0 24 24">
+        <line x1="21" x2="14" y1="4" y2="4" />
+        <line x1="10" x2="3" y1="4" y2="4" />
+        <line x1="21" x2="12" y1="12" y2="12" />
+        <line x1="8" x2="3" y1="12" y2="12" />
+        <line x1="21" x2="16" y1="20" y2="20" />
+        <line x1="12" x2="3" y1="20" y2="20" />
+        <line x1="14" x2="14" y1="2" y2="6" />
+        <line x1="8" x2="8" y1="10" y2="14" />
+        <line x1="16" x2="16" y1="18" y2="22" />
+      </svg>
+      <span class="topbar-title">Draw Settings</span>
+    </header>
+
+    <div class="container">
+      <div class="action-row">
+        <div class="combobox-wrap" id="comboboxWrap">
+          <input
+            type="text"
+            id="comboboxInput"
+            class="combobox-input"
+            placeholder="Select or search name..."
+            autocomplete="off"
+          />
+          <div class="combobox-arrow">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+          <div id="dropdownMenu" class="dropdown-menu"></div>
+        </div>
+        <button id="addBtn" class="btn-add" type="button">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          Add
+        </button>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-labels">
+          <span id="allocatedLabel">Allocated: 0%</span>
+          <span id="remainingLabel" style="color: var(--text-dim)"
+            >Remaining: 100%</span
+          >
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="candidateList" class="list-wrapper"></div>
+    </div>
+
+    <footer class="footer">
+      <span id="statusMsg" class="status-msg">Settings saved!</span>
+      <button id="saveBtn" class="btn-save" type="button">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+        Save & Apply
+      </button>
+    </footer>
+
+    <script>
+      const invoke =
+        window.__TAURI__?.core?.invoke ||
+        window.__TAURI__?.tauri?.invoke ||
+        window.__TAURI__?.invoke;
+
+      const comboboxWrap = document.getElementById("comboboxWrap");
+      const comboboxInput = document.getElementById("comboboxInput");
+      const dropdownMenu = document.getElementById("dropdownMenu");
+      const addBtn = document.getElementById("addBtn");
+      const candidateList = document.getElementById("candidateList");
+      const allocatedLabel = document.getElementById("allocatedLabel");
+      const remainingLabel = document.getElementById("remainingLabel");
+      const progressBar = document.getElementById("progressBar");
+      const statusMsg = document.getElementById("statusMsg");
+      const saveBtn = document.getElementById("saveBtn");
+
+      let allCandidates = [];
+      let overrides = {};
+      let selectedCandidate = null;
+
+      async function loadCandidates() {
+        if (!invoke) return;
+        try {
+          allCandidates = await invoke("get_candidates");
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function renderDropdown(filterText = "") {
+        const query = filterText.toLowerCase().trim();
+        const available = allCandidates.filter(
+          (c) =>
+            overrides[c.id] === undefined &&
+            c.name.toLowerCase().includes(query),
+        );
+
+        if (available.length === 0) {
+          dropdownMenu.innerHTML = `<div class="dropdown-item placeholder">No matching names</div>`;
+        } else {
+          dropdownMenu.innerHTML = `
+            <div class="dropdown-item placeholder">Please select...</div>
+            ${available
+              .map(
+                (c) => `
+              <div class="dropdown-item" data-id="${c.id}" data-name="${c.name}">${c.name}</div>
+            `,
+              )
+              .join("")}
+          `;
+        }
+      }
+
+      comboboxInput.addEventListener("focus", () => {
+        renderDropdown(comboboxInput.value);
+        dropdownMenu.style.display = "block";
+      });
+
+      comboboxInput.addEventListener("input", () => {
+        selectedCandidate = null;
+        renderDropdown(comboboxInput.value);
+        dropdownMenu.style.display = "block";
+      });
+
+      dropdownMenu.addEventListener("click", (e) => {
+        const item = e.target.closest(".dropdown-item");
+        if (!item || item.classList.contains("placeholder")) return;
+
+        selectedCandidate = {
+          id: parseInt(item.dataset.id),
+          name: item.dataset.name,
+        };
+
+        comboboxInput.value = selectedCandidate.name;
+        dropdownMenu.style.display = "none";
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!comboboxWrap.contains(e.target)) {
+          dropdownMenu.style.display = "none";
+        }
+      });
+
+      addBtn.onclick = () => {
+        if (!selectedCandidate) {
+          const directMatch = allCandidates.find(
+            (c) =>
+              c.name.toLowerCase() ===
+                comboboxInput.value.trim().toLowerCase() &&
+              overrides[c.id] === undefined,
+          );
+          if (directMatch) selectedCandidate = directMatch;
+        }
+
+        if (!selectedCandidate) return;
+
+        const remaining = getRemaining(selectedCandidate.id);
+        overrides[selectedCandidate.id] =
+          remaining > 0 ? Math.min(25, remaining) : 0;
+
+        comboboxInput.value = "";
+        selectedCandidate = null;
+        dropdownMenu.style.display = "none";
+        render();
+      };
+
+      function getRemaining(excludeId = null) {
+        let allocated = 0;
+        for (const [id, pct] of Object.entries(overrides)) {
+          if (parseInt(id) !== excludeId) allocated += pct;
+        }
+        return Math.max(0, 100 - allocated);
+      }
+
+      function render() {
+        const ids = Object.keys(overrides);
+
+        if (ids.length === 0) {
+          candidateList.innerHTML = `<div class="empty-state">No overrides active. All names share equal chances.</div>`;
+        } else {
+          candidateList.innerHTML = ids
+            .map((id) => {
+              const candidate = allCandidates.find(
+                (c) => c.id === parseInt(id),
+              );
+              const name = candidate ? candidate.name : `Candidate ${id}`;
+              const currentPct = overrides[id];
+
+              return `
+              <div class="candidate-card">
+                <span class="candidate-name">${name}</span>
+                <div class="controls">
+                  <input type="range" class="slider" min="0" max="100" value="${currentPct}" 
+                    oninput="updateValue(${id}, this.value)" />
+                  <input type="number" class="pct-box" min="0" max="100" value="${currentPct}" 
+                    oninput="updateValue(${id}, this.value)" />
+                  <span class="pct-symbol">%</span>
+                  <button class="btn-trash" type="button" onclick="deleteOverride(${id})">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+            })
+            .join("");
+        }
+
+        const totalAllocated = Object.values(overrides).reduce(
+          (a, b) => a + b,
+          0,
+        );
+        const remaining = 100 - totalAllocated;
+        const unassignedCount = allCandidates.length - ids.length;
+
+        allocatedLabel.textContent = `Allocated: ${totalAllocated}%`;
+        progressBar.style.width = `${totalAllocated}%`;
+
+        if (unassignedCount > 0) {
+          const eachPct = (remaining / unassignedCount).toFixed(1);
+          remainingLabel.textContent = `Remaining: ${remaining}% (${eachPct}% each for ${unassignedCount} others)`;
+        } else {
+          remainingLabel.textContent = `Remaining: ${remaining}%`;
+        }
+      }
+
+      window.updateValue = (id, val) => {
+        let num = parseInt(val) || 0;
+        const maxPossible = getRemaining(id);
+
+        if (num > maxPossible) num = maxPossible;
+        overrides[id] = Math.max(0, num);
+        render();
+      };
+
+      window.deleteOverride = (id) => {
+        delete overrides[id];
+        render();
+      };
+
+      saveBtn.onclick = async () => {
+        if (!invoke) return;
+
+        const unassigned = allCandidates.filter(
+          (c) => overrides[c.id] === undefined,
+        );
+        const totalAssigned = Object.values(overrides).reduce(
+          (a, b) => a + b,
+          0,
+        );
+        const remaining = Math.max(0, 100 - totalAssigned);
+
+        const unassignedWeight =
+          unassigned.length > 0
+            ? Math.floor((remaining * 10) / unassigned.length)
+            : 0;
+
+        const weights = allCandidates.map((c) => {
+          if (overrides[c.id] !== undefined) {
+            return [c.id, overrides[c.id] * 10];
+          } else {
+            return [c.id, unassignedWeight];
+          }
+        });
+
+        try {
+          await invoke("set_all_weights", { weights });
+          statusMsg.classList.add("show");
+          setTimeout(() => statusMsg.classList.remove("show"), 2000);
+        } catch (err) {
+          alert(err);
+        }
+      };
+
+      loadCandidates().then(render);
+    </script>
+  </body>
+</html>

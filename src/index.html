@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BFAR XI Wheel of Names</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <img
+          src="./assets/bfar.png"
+          alt="BFAR XI Logo"
+          class="brand-logo"
+          onerror="this.style.display = 'none'"
+        />
+        <span class="brand-title">BFAR XI Wheel of Names</span>
+      </div>
+    </header>
+
+    <!-- App Layout -->
+    <div class="app-body">
+      <!-- Wheel Stage -->
+      <main class="stage-container">
+        <div class="wheel-wrapper" id="wheelTrigger">
+          <div class="pointer-arrow"></div>
+          <canvas id="wheelCanvas" width="600" height="600"></canvas>
+          <div class="center-action">
+            <div id="centerMainText" class="text-spin">Input entries</div>
+            <div id="centerSubText" class="text-sub hidden">
+              or press ctrl+enter
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar">
+        <div class="tab-header">
+          <button id="tabEntriesBtn" class="tab-btn active" type="button">
+            Entries <span id="entriesCount" class="badge">0</span>
+          </button>
+          <button id="tabResultsBtn" class="tab-btn" type="button">
+            Results <span id="resultsCount" class="badge">0</span>
+          </button>
+        </div>
+
+        <!-- Entries Panel -->
+        <div id="entriesPanel" class="tab-panel active">
+          <div class="tools-bar">
+            <button id="shuffleBtn" class="tool-btn" type="button">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path
+                  d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.6-8.6c.8-1.1 2-1.7 3.3-1.7H22"
+                />
+                <path d="m18 2 4 4-4 4" />
+                <path
+                  d="M2 6h1.4c1.3 0 2.5.6 3.3 1.7l6.6 8.6c.8 1.1 2 1.7 3.3 1.7H22"
+                />
+                <path d="m18 14 4 4-4 4" />
+              </svg>
+              Shuffle
+            </button>
+            <button id="sortBtn" class="tool-btn" type="button">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="m21 16-4 4-4-4" />
+                <path d="M17 20V4" />
+                <path d="m3 8 4-4 4 4" />
+                <path d="M7 4v16" />
+              </svg>
+              Sort
+            </button>
+          </div>
+          <div class="textarea-wrap">
+            <textarea
+              id="entriesArea"
+              spellcheck="false"
+              placeholder="Type or paste names here (one per line)..."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div id="resultsPanel" class="tab-panel">
+          <div class="tools-bar">
+            <button id="restoreAllBtn" class="tool-btn" type="button">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              Restore All
+            </button>
+            <button id="clearResultsBtn" class="tool-btn" type="button">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>
+              Clear
+            </button>
+          </div>
+          <div id="resultsList" class="results-container">
+            <div class="empty-state">No winners yet. Spin the wheel!</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Confetti Overlay -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Winner Modal -->
+    <div id="winnerModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-label">Winner</div>
+        <div id="winnerNameText" class="modal-highlight"></div>
+        <button id="closeWinnerBtn" class="primary-btn" type="button">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- SLIDE-IN PROBABILITY CONFIGURATION DRAWER -->
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside id="configDrawer" class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <svg class="icon" viewBox="0 0 24 24">
+            <line x1="21" x2="14" y1="4" y2="4" />
+            <line x1="10" x2="3" y1="4" y2="4" />
+            <line x1="21" x2="12" y1="12" y2="12" />
+            <line x1="8" x2="3" y1="12" y2="12" />
+            <line x1="21" x2="16" y1="20" y2="20" />
+            <line x1="12" x2="3" y1="20" y2="20" />
+            <line x1="14" x2="14" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="10" y2="14" />
+            <line x1="16" x2="16" y1="18" y2="22" />
+          </svg>
+          <span>Probability Configuration</span>
+        </div>
+        <button id="closeDrawerBtn" class="icon-btn" type="button">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Single Searchable Dropdown Combobox + Add -->
+        <div class="action-row">
+          <div class="combobox-wrap" id="comboboxWrap">
+            <input
+              type="text"
+              id="comboboxInput"
+              class="combobox-input"
+              placeholder="Select or search name..."
+              autocomplete="off"
+            />
+            <div class="combobox-arrow">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+            <div id="dropdownMenu" class="dropdown-menu"></div>
+          </div>
+          <button id="addOverrideBtn" class="btn-add" type="button">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+            Add
+          </button>
+        </div>
+
+        <!-- Info Bar (Independent Rating 0 - 100) -->
+        <div class="rating-info-bar">
+          <span>Set independent ratings (0–100). Anyone can have 100.</span>
+        </div>
+
+        <!-- Overrides List -->
+        <div id="overrideList" class="override-list"></div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="drawer-footer">
+        <span id="drawerStatusMsg" class="status-msg">Saved to SQLite!</span>
+        <button id="saveWeightsBtn" class="btn-save" type="button">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          Save & Apply
+        </button>
+      </div>
+    </aside>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
